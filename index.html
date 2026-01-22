@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>INFLU VIEWVER</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Styles personnalisés -->
+    <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@^19.2.3",
+    "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
+    "react/": "https://esm.sh/react@^19.2.3/"
+  }
+}
+</script>
+</head>
+  <body class="animated-bg text-neutral-100 overflow-hidden h-screen w-screen flex flex-col">
+    
+    <!-- Filtre SVG caché pour la netteté -->
+    <svg class="absolute w-0 h-0" aria-hidden="true">
+      <filter id="sharpness-filter">
+        <feConvolveMatrix 
+          id="sharpness-matrix"
+          order="3" 
+          kernelMatrix="0 0 0 0 1 0 0 0 0" 
+          preserveAlpha="true" 
+        />
+      </filter>
+    </svg>
+
+    <!-- HEADER -->
+    <header class="h-14 bg-neutral-900/80 backdrop-blur-md border-b border-neutral-800 flex items-center justify-between px-4 z-20 shrink-0">
+      <div class="flex items-center gap-3">
+        <!-- Bouton Fermer Dossier (Caché par défaut) -->
+        <button 
+          id="closeFolderBtn" 
+          class="hidden p-2 -ml-2 rounded-full hover:bg-red-500/20 text-neutral-400 hover:text-red-400 transition-colors"
+          title="Fermer le dossier"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+
+        <h1 class="text-lg font-bold bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent select-none">
+          INFLU VIEWVER 🍒
+        </h1>
+      </div>
+
+      <div class="flex items-center gap-4">
+        <!-- Bouton Ouvrir Dossier -->
+        <label class="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md cursor-pointer text-sm font-medium transition-colors shadow-sm">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg>
+          <span>Ouvrir Dossier</span>
+          <input
+            type="file"
+            id="fileInput"
+            webkitdirectory
+            directory
+            multiple
+            class="hidden"
+          />
+        </label>
+
+        <!-- Bouton Settings (visible seulement pour les images) -->
+        <button
+          id="settingsToggleBtn"
+          class="hidden p-2 rounded-md transition-colors hover:bg-neutral-800 text-neutral-400"
+          title="Réglages"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="21" y2="21"/><polygon points="4 14 10 14 10 3 4 3 4 14"/><line x1="14" x2="20" y1="3" y2="3"/><polygon points="14 21 20 21 20 10 14 10 14 21"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 relative flex overflow-hidden">
+      
+      <!-- Zone de visualisation (Stage) -->
+      <div id="stage" class="flex-1 relative bg-transparent transition-colors duration-500 flex flex-col group select-none overflow-hidden items-center justify-center">
+        
+        <!-- État vide -->
+        <div id="emptyState" class="flex flex-col items-center justify-center text-neutral-300">
+          <svg class="w-20 h-20 mb-6 opacity-30 drop-shadow-lg" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg>
+          <p class="text-xl font-light tracking-wide drop-shadow-md">Bienvenue sur INFLU VIEWVER 🍒</p>
+          <p class="text-sm opacity-60 mt-2">Bonne session GOON</p>
+        </div>
+
+        <!-- Élément Image -->
+        <img id="mainImage" class="hidden max-w-full max-h-full object-contain transition-all duration-300 ease-out" alt="Visualisation" />
+        
+        <!-- Élément Vidéo (Sans contrôles natifs) -->
+        <video id="mainVideo" class="hidden max-w-full max-h-full" playsinline></video>
+
+        <!-- Contrôles Vidéo Personnalisés -->
+        <div id="videoControls" class="hidden absolute bottom-6 w-[90%] max-w-3xl bg-neutral-900/80 backdrop-blur-lg border border-neutral-700/50 rounded-2xl p-3 flex items-center gap-4 shadow-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-30 translate-y-2 group-hover:translate-y-0">
+            
+            <!-- Play/Pause -->
+            <button id="vidPlayBtn" class="p-2 hover:bg-white/10 rounded-full text-white transition-colors">
+                <svg id="iconPlay" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                <svg id="iconPause" class="hidden" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+            </button>
+
+            <!-- Temps / Barre de progression -->
+            <span id="vidTimeCurrent" class="text-xs font-mono text-neutral-400 w-10 text-right">0:00</span>
+            <div class="flex-1 relative h-1.5 bg-neutral-700 rounded-full cursor-pointer group/progress">
+                <div id="vidProgressFill" class="absolute h-full bg-blue-500 rounded-full w-0 pointer-events-none"></div>
+                <input type="range" id="vidSeek" min="0" max="100" step="0.1" value="0" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
+            </div>
+            <span id="vidTimeTotal" class="text-xs font-mono text-neutral-400 w-10">0:00</span>
+
+            <!-- Volume -->
+            <div class="flex items-center gap-2 group/vol">
+                <button id="vidMuteBtn" class="p-2 hover:bg-white/10 rounded-full text-white transition-colors">
+                    <svg id="iconVolOn" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+                    <svg id="iconVolOff" class="hidden" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" x2="17" y1="9" y2="15"/><line x1="17" x2="23" y1="9" y2="15"/></svg>
+                </button>
+                <div class="w-0 overflow-hidden group-hover/vol:w-20 transition-all duration-300 ease-out">
+                    <input type="range" id="vidVolume" min="0" max="1" step="0.05" value="1" class="w-20 h-1 bg-neutral-600 rounded-lg appearance-none cursor-pointer accent-white">
+                </div>
+            </div>
+
+            <!-- Fullscreen -->
+            <button id="vidFullscreenBtn" class="p-2 hover:bg-white/10 rounded-full text-white transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+            </button>
+        </div>
+
+        <!-- Navigation (Overlay) -->
+        <button id="prevBtn" class="hidden absolute left-4 top-1/2 -translate-y-1/2 p-3 rounded-full bg-black/40 text-white opacity-0 group-hover:opacity-100 hover:bg-black/60 transition-all z-20">
+          <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        
+        <button id="nextBtn" class="hidden absolute right-4 top-1/2 -translate-y-1/2 p-3 rounded-full bg-black/40 text-white opacity-0 group-hover:opacity-100 hover:bg-black/60 transition-all z-20">
+          <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+
+        <!-- Contrôles Haut (Titre) -->
+        <div id="topControls" class="hidden absolute top-0 inset-x-0 p-4 bg-gradient-to-b from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex justify-between items-start pointer-events-none">
+          <div class="pointer-events-auto">
+            <h2 id="mediaTitle" class="text-white font-medium drop-shadow-md">Nom du fichier</h2>
+          </div>
+          <!-- Fullscreen global (dupliqué avec celui de la vidéo mais utile pour images) -->
+          <button id="fullscreenBtn" class="pointer-events-auto p-2 rounded-full hover:bg-white/20 text-white transition-colors" title="Plein écran">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Settings Panel (Glissant) -->
+      <div id="settingsPanel" class="absolute right-0 top-0 h-full w-80 bg-neutral-900/95 backdrop-blur-md border-l border-neutral-700 p-6 z-20 shadow-2xl transition-transform duration-300 ease-in-out translate-x-full">
+        <div class="flex justify-between items-center mb-8">
+          <h2 class="text-xl font-semibold text-white">Réglages Image</h2>
+          <button id="closeSettingsBtn" class="p-2 hover:bg-neutral-800 rounded-full text-neutral-400 hover:text-white transition-colors">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+
+        <div class="space-y-8">
+          <!-- Saturation -->
+          <div class="space-y-3">
+            <div class="flex justify-between items-center">
+              <label for="saturationInput" class="text-sm font-medium text-neutral-300">Saturation</label>
+              <span id="saturationValue" class="text-xs text-neutral-500 font-mono">100%</span>
+            </div>
+            <input
+              id="saturationInput"
+              type="range"
+              min="0"
+              max="200"
+              value="100"
+              class="w-full h-2 bg-neutral-700 rounded-lg appearance-none cursor-pointer accent-blue-500 hover:accent-blue-400"
+            />
+          </div>
+
+          <!-- Sharpness -->
+          <div class="space-y-3">
+            <div class="flex justify-between items-center">
+              <label for="sharpnessInput" class="text-sm font-medium text-neutral-300">Netteté (Sharpness)</label>
+              <span id="sharpnessValue" class="text-xs text-neutral-500 font-mono">0</span>
+            </div>
+            <input
+              id="sharpnessInput"
+              type="range"
+              min="0"
+              max="5"
+              step="0.1"
+              value="0"
+              class="w-full h-2 bg-neutral-700 rounded-lg appearance-none cursor-pointer accent-blue-500 hover:accent-blue-400"
+            />
+          </div>
+
+          <div class="pt-8 border-t border-neutral-700">
+            <button
+              id="resetSettingsBtn"
+              class="w-full py-2 px-4 bg-neutral-800 hover:bg-neutral-700 text-sm font-medium rounded-md transition-colors"
+            >
+              Réinitialiser
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- FOOTER / GALLERY -->
+    <footer id="footer" class="hidden shrink-0 z-10 w-full h-24 bg-neutral-900/80 backdrop-blur border-t border-neutral-800 items-center">
+      <div 
+        id="galleryContainer"
+        class="flex gap-2 px-4 overflow-x-auto w-full h-full items-center no-scrollbar"
+        style="scrollbar-width: none; -ms-overflow-style: none;"
+      >
+        <!-- Les miniatures seront injectées ici par JS -->
+      </div>
+    </footer>
+
+    <!-- Script logique -->
+    <script type="module" src="script.js"></script>
+  </body>
+</html>
